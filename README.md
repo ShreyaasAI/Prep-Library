@@ -14,7 +14,7 @@ A self-contained study app for campus placement prep, written in plain language 
 | **Quantitative Aptitude** | Formula sheets and practice sets |
 | **Logical Reasoning** | Series, coding, blood relations, directions, syllogisms, and more |
 
-Plus a **Python Playground** and a Run button on code examples in lessons. Best scores and solved problems are saved in your browser (localStorage).
+Plus an **AI study buddy** (chat button, bottom right) and a **Python Playground** and a Run button on code examples in lessons. Best scores and solved problems are saved in your browser (localStorage).
 
 ## Run it locally
 
@@ -28,6 +28,15 @@ python -m http.server 8000
 
 Then open <http://localhost:8000>.
 
+## AI chatbot (optional)
+
+The chat button uses [OpenRouter](https://openrouter.ai). It explains the page you are reading, gives examples and quizzes you.
+
+1. Create a key at <https://openrouter.ai/keys>.
+2. Click **Ask AI**, open **Settings**, paste the key and (optionally) change the model. Default model: `nvidia/nemotron-3-ultra-550b-a55b:free`.
+
+The key is stored only in your browser's localStorage. It is never written to a file or sent anywhere except openrouter.ai, so do not hard-code it in the repo.
+
 ## Notes
 
 - The Python runner uses [Pyodide](https://pyodide.org) (real CPython in the browser). The first run downloads about 10 MB from a CDN, so internet is needed once.
@@ -39,4 +48,5 @@ Then open <http://localhost:8000>.
 index.html        app shell: navigation, quizzes, Python runner
 book-*.js         book data: chapters, quiz questions, coding problems
 easy-*.js         plain-language lesson text for each book
+chatbot.js        OpenRouter chat widget
 ```
