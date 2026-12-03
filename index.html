@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Placement Prep Library</title>
+<style>
+  :root { --bg:#f7f7f5; --fg:#222; --mut:#666; --line:#ddd; --acc:#2456a6; --ok:#1b7f3b; --bad:#b3261e; --card:#fff; --code:#f1f1ee; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.6 system-ui, "Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--fg); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:10px 20px; display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; position:sticky; top:0; z-index:5; }
+  header a.brand { font-weight:700; color:var(--fg); text-decoration:none; margin-right:8px; }
+  header nav a { color:var(--mut); text-decoration:none; font-size:14px; }
+  header nav a.on { color:var(--acc); font-weight:600; }
+  header nav { display:flex; flex-wrap:wrap; gap:4px 14px; }
+  main { max-width:860px; margin:0 auto; padding:24px 20px 80px; }
+  a { color:var(--acc); }
+  h1 { font-size:26px; margin:0 0 6px; } h2 { font-size:21px; margin:28px 0 8px; } h3 { font-size:17px; margin:20px 0 6px; }
+  .mut { color:var(--mut); }
+  .crumb { font-size:14px; margin-bottom:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; margin-top:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; }
+  .card h3 { margin:0 0 4px; }
+  a.card { display:block; color:inherit; text-decoration:none; }
+  a.card:hover { border-color:var(--acc); }
+  .bar { height:6px; background:#e6e6e2; border-radius:3px; margin-top:10px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--acc); }
+  .part { margin-top:24px; font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--mut); }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .row .t { flex:1; }
+  .pill { font-size:12px; padding:1px 8px; border-radius:10px; border:1px solid var(--line); color:var(--mut); white-space:nowrap; }
+  .pill.ok { color:var(--ok); border-color:var(--ok); } .pill.bad { color:var(--bad); border-color:var(--bad); }
+  .btn { display:inline-block; font:inherit; font-size:14px; padding:6px 14px; border-radius:6px; border:1px solid var(--acc); background:var(--acc); color:#fff; cursor:pointer; text-decoration:none; }
+  .btn.ghost { background:transparent; color:var(--acc); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .lesson table { border-collapse:collapse; margin:10px 0; font-size:14px; }
+  .lesson th, .lesson td { border:1px solid var(--line); padding:5px 9px; text-align:left; vertical-align:top; }
+  .lesson th { background:#efefeb; }
+  pre, code { font-family:Consolas, "Cascadia Mono", monospace; font-size:14px; }
+  pre { background:var(--code); padding:10px 12px; border-radius:6px; overflow:auto; line-height:1.45; }
+  code { background:var(--code); padding:1px 4px; border-radius:3px; }
+  pre code { background:none; padding:0; }
+  .note { background:#eef3fb; border-left:3px solid var(--acc); padding:8px 12px; margin:12px 0; }
+  .q { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:14px 0; }
+  .q .qt { font-weight:600; margin-bottom:6px; white-space:pre-wrap; }
+  .q label { display:block; padding:5px 8px; border-radius:5px; cursor:pointer; }
+  .q label:hover { background:#f0f0ec; }
+  .q label.right { background:#e5f4ea; color:var(--ok); font-weight:600; }
+  .q label.wrong { background:#fbe9e7; color:var(--bad); }
+  .q .exp { margin-top:8px; font-size:14px; padding:6px 10px; background:#f5f5f1; border-radius:5px; }
+  .score { font-size:20px; font-weight:700; margin:10px 0; }
+  textarea.ed { width:100%; min-height:280px; font:14px/1.5 Consolas, "Cascadia Mono", monospace; padding:10px; border:1px solid var(--line); border-radius:6px; background:#fff; tab-size:4; }
+  .out { white-space:pre-wrap; font-family:Consolas, monospace; font-size:13px; background:#1e1e1e; color:#ddd; padding:10px 12px; border-radius:6px; min-height:40px; }
+  .out .p { color:#7fd18b; } .out .f { color:#ff8a80; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  textarea.ed.mini { min-height:0; background:#1e1e1e; color:#e6e6e6; }
+  .pyblock { margin:12px 0; border:1px solid var(--line); border-radius:8px; padding:8px; background:#fff; }
+  .pyblock .actions { margin:6px 0; }
+  .tip { background:#fff8e1; border-left:3px solid #e0a800; padding:8px 12px; margin:12px 0; }
+  .sticky { position:sticky; bottom:0; background:var(--bg); padding:10px 0; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#/">Placement Prep Library</a>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+
+<script>window.BOOKS = [];</script>
+<script src="book-cs.js"></script>
+<script src="book-dsa.js"></script>
+<script src="book-prog.js"></script>
+<script src="book-code.js"></script>
+<script src="book-pyprac.js"></script>
+<script>window.EASY = {};</script>
+<script src="easy-cs.js"></script>
+<script src="easy-dsa.js"></script>
+<script src="easy-prog.js"></script>
+<script src="easy-quant.js"></script>
+<script src="easy-reason.js"></script>
+<script src="easy-pyprac.js"></script>
+<script src="book-quant.js"></script>
+<script src="book-reason.js"></script>
+<script>
+(function () {
+  const BOOKS = window.BOOKS;
+  const app = document.getElementById('app');
+  const KEY = 'placement-prep-progress-v1';
+  const store = JSON.parse(localStorage.getItem(KEY) || '{}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(store));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const norm = x => Array.isArray(x) ? { q: x[0], o: x[1], a: x[2], e: x[3], c: x[4] } : x;
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const book = id => BOOKS.find(b => b.id === id);
+  BOOKS.forEach(b => (b.chapters || []).forEach(c => { const e = (window.EASY[b.id] || {})[c.title]; if (e) c.html = e; }));
+
+  function navBar(active) {
+    document.getElementById('nav').innerHTML = `<a href="#/play" class="${active === 'play' ? 'on' : ''}"><b>&#9654; Python Playground</b></a>` + BOOKS.map(b =>
+      `<a href="#/b/${b.id}" class="${b.id === active ? 'on' : ''}">${esc(b.short || b.title)}</a>`).join('');
+  }
+
+  function bookProgress(b) {
+    if (b.kind === 'code') {
+      const done = b.challenges.filter((_, i) => store[`${b.id}:p${i}`]).length;
+      return [done, b.challenges.length];
+    }
+    const done = b.chapters.filter((_, i) => store[`${b.id}:c${i}`]).length
+      + (b.challenges || []).filter((_, i) => store[`${b.id}:p${i}`]).length;
+    return [done, b.chapters.length + (b.challenges || []).length];
+  }
+
+  // ---------- views ----------
+  function home() {
+    navBar('');
+    app.innerHTML = `<h1>Your shelf</h1>
+      <p class="mut">Pick any book, in any order. Each chapter ends with a short test; scores are saved in this browser.</p>
+      <div class="grid">${BOOKS.map(b => {
+        const [d, t] = bookProgress(b);
+        return `<a class="card" href="#/b/${b.id}"><h3>${esc(b.title)}</h3>
+          <div class="mut" style="font-size:14px">${esc(b.blurb)}</div>
+          <div class="mut" style="font-size:13px;margin-top:8px">${d} / ${t} ${b.kind === 'code' ? 'solved' : b.challenges ? 'tests + problems done' : 'tests taken'}</div>
+          <div class="bar"><i style="width:${t ? d / t * 100 : 0}%"></i></div></a>`;
+      }).join('')}</div>`;
+  }
+
+  function scorePill(k) {
+    const s = store[k];
+    if (!s) return '<span class="pill">not taken</span>';
+    const pct = s.best / s.total;
+    return `<span class="pill ${pct >= 0.7 ? 'ok' : 'bad'}">best ${s.best}/${s.total}</span>`;
+  }
+
+  function bookView(b) {
+    navBar(b.id);
+    if (b.kind === 'code') return codeList(b);
+    let html = `<div class="crumb"><a href="#/">Shelf</a> / ${esc(b.title)}</div><h1>${esc(b.title)}</h1><p class="mut">${esc(b.blurb)}</p>`;
+    const parts = [];
+    b.chapters.forEach(c => { if (!parts.includes(c.part)) parts.push(c.part); });
+    parts.forEach(part => {
+      if (part) html += `<div class="part">${esc(part)}</div>`;
+      b.chapters.forEach((c, i) => {
+        if (c.part !== part) return;
+        html += `<div class="row"><div class="t"><a href="#/b/${b.id}/c/${i}">${i + 1}. ${esc(c.title)}</a></div>
+          ${scorePill(`${b.id}:c${i}`)}<a class="btn ghost" href="#/b/${b.id}/q/${i}">${esc(b.testWord || 'Mini test')} (${c.quiz.length})</a></div>`;
+      });
+      (b.challenges || []).forEach((c, i) => {
+        if (c.section !== part) return;
+        html += `<div class="row"><div class="t">Problem: <a href="#/b/${b.id}/p/${i}">${esc(c.title)}</a></div>
+          <span class="pill">${esc(c.level)}</span>${store[`${b.id}:p${i}`] ? '<span class="pill ok">solved</span>' : ''}
+          <a class="btn ghost" href="#/b/${b.id}/p/${i}">Code it</a></div>`;
+      });
+    });
+    if (b.final) {
+      const n = b.final.qs ? b.final.qs.length : b.final.random;
+      html += `<div class="card" style="margin-top:28px"><h3>${esc(b.final.title)}</h3>
+        <p class="mut" style="margin:4px 0 10px;font-size:14px">${esc(b.final.note || '')} ${n} questions.</p>
+        ${scorePill(`${b.id}:final`)} &nbsp; <a class="btn" href="#/b/${b.id}/final">Start</a></div>`;
+    }
+    app.innerHTML = html;
+  }
+
+  async function runFree(code, out) {
+    out.hidden = false; out.textContent = 'Loading Python (first time only)...';
+    try {
+      const py = await getPy(m => { out.textContent = m; });
+      if (/bs4|BeautifulSoup/.test(code)) { out.textContent = 'Loading BeautifulSoup...'; await py.loadPackage('beautifulsoup4'); }
+      let printed = '';
+      py.setStdout({ batched: s => { printed += s + '\n'; } });
+      py.setStderr({ batched: s => { printed += s + '\n'; } });
+      py.setStdin({ stdin: () => prompt('Your program asks for input:') });
+      const g = py.globals.get('dict')();
+      let err = '';
+      try { await py.runPythonAsync(code, { globals: g }); }
+      catch (e) { err = String(e.message || e).split('\n').slice(-6).join('\n'); }
+      g.destroy();
+      out.innerHTML = esc(printed) + (err ? `<span class="f">${esc(err)}</span>` : '') || '(no output - use print() to see things)';
+      if (!printed && !err) out.textContent = '(no output - use print() to see things)';
+    } catch (e) { out.textContent = String(e.message || e); }
+  }
+  function wirePy(root) {
+    root.querySelectorAll('pre.py').forEach(pre => {
+      const code = pre.textContent.replace(/^\n/, '').replace(/\s+$/, '');
+      const w = document.createElement('div'); w.className = 'pyblock';
+      w.innerHTML = '<textarea class="ed mini" spellcheck="false"></textarea><div class="actions"><button class="btn">&#9654; Run this code</button><span class="mut" style="font-size:13px">Edit it and run again - break it, fix it, learn.</span></div><div class="out" hidden></div>';
+      const ta = w.querySelector('textarea'); ta.value = code; ta.rows = Math.min(20, code.split('\n').length + 1);
+      ta.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); } else if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); w.querySelector('button').click(); } };
+      w.querySelector('button').onclick = () => runFree(ta.value, w.querySelector('.out'));
+      pre.replaceWith(w);
+    });
+  }
+  function playView() {
+    navBar('play');
+    app.innerHTML = `<h1>Python Playground</h1><p class="mut">A real Python interpreter in your browser. Type code, press Run (or Ctrl+Enter). <code>input()</code> works too - a small box will ask you.</p>
+      <textarea class="ed" id="pg" spellcheck="false"></textarea><div class="actions"><button class="btn" id="pgrun">&#9654; Run</button><button class="btn ghost" id="pgclr">Clear</button></div><div class="out" id="pgout">Output appears here.</div>`;
+    const ta = document.getElementById('pg');
+    ta.value = localStorage.getItem('pg-code') || '# Try me\nname = "world"\nprint("Hello,", name)\nfor i in range(3):\n    print(i, "squared is", i * i)\n';
+    ta.oninput = () => localStorage.setItem('pg-code', ta.value);
+    ta.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); ta.oninput(); } else if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); document.getElementById('pgrun').click(); } };
+    document.getElementById('pgrun').onclick = () => runFree(ta.value, document.getElementById('pgout'));
+    document.getElementById('pgclr').onclick = () => { ta.value = ''; ta.oninput(); };
+  }
+  function chapterView(b, i) {
+    navBar(b.id);
+    const c = b.chapters[i];
+    const prev = i > 0 ? `<a class="btn ghost" href="#/b/${b.id}/c/${i - 1}">&larr; Previous</a>` : '';
+    const next = i < b.chapters.length - 1 ? `<a class="btn ghost" href="#/b/${b.id}/c/${i + 1}">Next chapter &rarr;</a>` : '';
+    app.innerHTML = `<div class="crumb"><a href="#/">Shelf</a> / <a href="#/b/${b.id}">${esc(b.title)}</a>${c.part ? ' / ' + esc(c.part) : ''}</div>
+      <h1>${esc(c.title)}</h1><div class="lesson">${c.html}</div>
+      <div class="actions sticky">${prev}<a class="btn" href="#/b/${b.id}/q/${i}">Take the ${esc((b.testWord || 'mini test').toLowerCase())} (${c.quiz.length} questions)</a>${next}</div>`;
+    wirePy(app);
+    window.scrollTo(0, 0);
+  }
+
+  function quizView(b, title, raw, key, back) {
+    navBar(b.id);
+    const qs = raw.map(norm).map(q => {
+      const idx = q.o.map((_, k) => k);
+      if (!q.o.some(t => /above|both|neither|only|none/i.test(t))) shuffle(idx);
+      return { ...q, o: idx.map(k => q.o[k]), a: idx.indexOf(q.a) };
+    });
+    app.innerHTML = `<div class="crumb"><a href="#/">Shelf</a> / <a href="#/b/${b.id}">${esc(b.title)}</a> / Test</div>
+      <h1>${esc(title)}</h1><p class="mut">${qs.length} questions. Answer all, then submit to see explanations.</p>
+      <div id="res"></div>
+      ${qs.map((q, n) => `<div class="q" id="q${n}"><div class="qt">${n + 1}. ${esc(q.q)}</div>
+        ${q.c ? `<pre><code>${esc(q.c)}</code></pre>` : ''}
+        ${q.o.map((o, k) => `<label><input type="radio" name="q${n}" value="${k}"> ${esc(o)}</label>`).join('')}
+        <div class="exp" hidden></div></div>`).join('')}
+      <div class="actions sticky"><button class="btn" id="sub">Submit</button><a class="btn ghost" href="${back}">Back</a></div>`;
+    window.scrollTo(0, 0);
+    document.getElementById('sub').onclick = () => {
+      const unanswered = qs.filter((_, n) => !document.querySelector(`input[name=q${n}]:checked`)).length;
+      if (unanswered && !confirm(`${unanswered} question(s) unanswered. Submit anyway?`)) return;
+      let right = 0;
+      qs.forEach((q, n) => {
+        const box = document.getElementById('q' + n);
+        const sel = box.querySelector('input:checked');
+        const pick = sel ? +sel.value : -1;
+        if (pick === q.a) right++;
+        box.querySelectorAll('label').forEach((l, k) => {
+          l.querySelector('input').disabled = true;
+          if (k === q.a) l.classList.add('right');
+          else if (k === pick) l.classList.add('wrong');
+        });
+        const ex = box.querySelector('.exp');
+        ex.hidden = false;
+        ex.innerHTML = (pick === q.a ? '<b style="color:var(--ok)">Correct.</b> ' : `<b style="color:var(--bad)">${pick < 0 ? 'Not answered.' : 'Wrong.'}</b> `) + esc(q.e || '');
+      });
+      const prev = store[key];
+      store[key] = { best: Math.max(right, prev ? prev.best : 0), total: qs.length, last: right };
+      save();
+      const pct = Math.round(right / qs.length * 100);
+      document.getElementById('res').innerHTML = `<div class="card"><div class="score">${right} / ${qs.length} (${pct}%)</div>
+        <div class="mut">${pct >= 80 ? 'Strong. Move on.' : pct >= 60 ? 'Decent. Re-read the questions you missed.' : 'Revise the chapter and retake.'}</div></div>`;
+      const s = document.getElementById('sub');
+      s.textContent = 'Retake'; s.onclick = () => route();
+      window.scrollTo(0, 0);
+    };
+  }
+
+  // ---------- coding challenges ----------
+  function codeList(b) {
+    app.innerHTML = `<div class="crumb"><a href="#/">Shelf</a> / ${esc(b.title)}</div><h1>${esc(b.title)}</h1><p class="mut">${esc(b.blurb)}</p>
+      <div class="note">Your code runs in the browser with Pyodide (real CPython). The first run downloads it (about 10 MB) and needs internet; after that it is cached.</div>
+      ${b.challenges.map((c, i) => `<div class="row"><div class="t"><a href="#/b/${b.id}/p/${i}">${i + 1}. ${esc(c.title)}</a></div>
+        <span class="pill">${esc(c.level)}</span>${store[`${b.id}:p${i}`] ? '<span class="pill ok">solved</span>' : ''}</div>`).join('')}`;
+  }
+
+  let pyPromise = null;
+  function getPy(status) {
+    if (pyPromise) return pyPromise;
+    status('Loading Python runtime (first time only)...');
+    pyPromise = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+      s.onload = () => loadPyodide().then(res, rej);
+      s.onerror = () => rej(new Error('Could not load Pyodide. Check your internet connection.'));
+      document.head.appendChild(s);
+    }).catch(e => { pyPromise = null; throw e; });
+    return pyPromise;
+  }
+
+  const HARNESS = [
+    'import json, copy, traceback',
+    '_r = {"error": None, "tests": []}',
+    'def _norm(x):',
+    '    if isinstance(x, (list, tuple)): return [_norm(v) for v in x]',
+    '    if isinstance(x, dict): return {k: _norm(v) for k, v in x.items()}',
+    '    return x',
+    '_ns = {"__name__": "solution"}',
+    'try:',
+    '    exec(_CODE, _ns)',
+    '    _f = _ns.get(_FN)',
+    '    if not callable(_f):',
+    '        _r["error"] = "Function " + _FN + "() is not defined."',
+    '    else:',
+    '        for _args, _exp in json.loads(_TESTS):',
+    '            _shown = ", ".join(repr(a) for a in _args)',
+    '            try:',
+    '                _got = _f(*copy.deepcopy(_args))',
+    '                _got = _norm(_got)',
+    '                _r["tests"].append({"ok": _got == _exp, "args": _shown, "exp": repr(_exp), "got": repr(_got)})',
+    '            except Exception as _e:',
+    '                _r["tests"].append({"ok": False, "args": _shown, "exp": repr(_exp), "got": type(_e).__name__ + ": " + str(_e)})',
+    'except Exception:',
+    '    _r["error"] = traceback.format_exc()',
+    'json.dumps(_r)'
+  ].join('\n');
+
+  function challengeView(b, i) {
+    navBar(b.id);
+    const c = b.challenges[i];
+    const ck = `${b.id}:code${i}`;
+    app.innerHTML = `<div class="crumb"><a href="#/">Shelf</a> / <a href="#/b/${b.id}">${esc(b.title)}</a>${c.section ? ' / ' + esc(c.section) : ''}</div>
+      <h1>${i + 1}. ${esc(c.title)} <span class="pill">${esc(c.level)}</span></h1>
+      <div class="lesson">${c.desc}</div>
+      ${c.packages ? `<p class="mut" style="font-size:14px">Available here: ${c.packages.map(esc).join(', ')} (loaded on first run).</p>` : ''}
+      <h3>Examples</h3><pre><code>${c.tests.slice(0, 2).map(t => `${c.fn}(${t[0].map(a => JSON.stringify(a)).join(', ')})  ->  ${JSON.stringify(t[1])}`).map(esc).join('\n')}</code></pre>
+      <textarea class="ed" id="ed" spellcheck="false"></textarea>
+      <div class="actions"><button class="btn" id="run">Run tests</button>
+        <button class="btn ghost" id="hint">Hint</button><button class="btn ghost" id="sol">Show solution</button>
+        <button class="btn ghost" id="reset">Reset code</button></div>
+      <div class="out" id="out">Write your function, then press Run tests (Ctrl+Enter).</div>
+      <div id="extra"></div>
+      <div class="actions" style="margin-top:16px">${i > 0 ? `<a class="btn ghost" href="#/b/${b.id}/p/${i - 1}">&larr; Previous</a>` : ''}
+      ${i < b.challenges.length - 1 ? `<a class="btn ghost" href="#/b/${b.id}/p/${i + 1}">Next challenge &rarr;</a>` : ''}</div>`;
+    window.scrollTo(0, 0);
+    const ed = document.getElementById('ed'), out = document.getElementById('out'), extra = document.getElementById('extra');
+    ed.value = localStorage.getItem(ck) || c.starter;
+    ed.oninput = () => localStorage.setItem(ck, ed.value);
+    ed.onkeydown = e => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = ed.selectionStart;
+        ed.setRangeText('    ', s, ed.selectionEnd, 'end');
+        ed.oninput();
+      } else if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); document.getElementById('run').click(); }
+    };
+    document.getElementById('reset').onclick = () => { if (confirm('Reset to starter code?')) { ed.value = c.starter; ed.oninput(); } };
+    document.getElementById('hint').onclick = () => { extra.innerHTML = `<div class="note"><b>Hint:</b> ${esc(c.hint)}</div>`; };
+    document.getElementById('sol').onclick = () => { extra.innerHTML = `<h3>Reference solution</h3><pre><code>${esc(c.sol)}</code></pre>`; };
+    document.getElementById('run').onclick = async () => {
+      const btn = document.getElementById('run');
+      btn.disabled = true;
+      const status = m => { out.textContent = m; };
+      try {
+        const py = await getPy(status);
+        if (c.packages) { status('Loading ' + c.packages.join(', ') + '...'); await py.loadPackage(c.packages); }
+        status('Running...');
+        let printed = '';
+        py.setStdout({ batched: s => { printed += s + '\n'; } });
+        py.setStderr({ batched: s => { printed += s + '\n'; } });
+        py.globals.set('_CODE', ed.value);
+        py.globals.set('_FN', c.fn);
+        py.globals.set('_TESTS', JSON.stringify(c.tests));
+        const r = JSON.parse(await py.runPythonAsync(HARNESS));
+        let html = '';
+        if (r.error) html = `<span class="f">${esc(r.error)}</span>`;
+        else {
+          const pass = r.tests.filter(t => t.ok).length;
+          html = r.tests.map((t, k) => t.ok
+            ? `<span class="p">PASS</span> test ${k + 1}: ${c.fn}(${esc(t.args)})`
+            : `<span class="f">FAIL</span> test ${k + 1}: ${c.fn}(${esc(t.args)})\n      expected ${esc(t.exp)}\n      got      ${esc(t.got)}`).join('\n');
+          html += `\n\n${pass === r.tests.length ? '<span class="p">All tests passed.</span>' : `<span class="f">${pass}/${r.tests.length} passed.</span>`}`;
+          if (pass === r.tests.length) { store[`${b.id}:p${i}`] = true; save(); }
+        }
+        if (printed) html += `\n\n--- your print() output ---\n${esc(printed)}`;
+        out.innerHTML = html;
+      } catch (e) {
+        out.innerHTML = `<span class="f">${esc(e.message || e)}</span>`;
+      } finally { btn.disabled = false; }
+    };
+  }
+
+  // ---------- router ----------
+  function route() {
+    const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    if (p[0] === 'play') return playView();
+    if (p[0] !== 'b' || !book(p[1])) return home();
+    const b = book(p[1]), n = +p[3];
+    if (p[2] === 'c' && b.chapters && b.chapters[n]) return chapterView(b, n);
+    if (p[2] === 'q' && b.chapters && b.chapters[n]) {
+      return quizView(b, `${b.chapters[n].title}: ${b.testWord || 'Mini test'}`, b.chapters[n].quiz, `${b.id}:c${n}`, `#/b/${b.id}/c/${n}`);
+    }
+    if (p[2] === 'final' && b.final) {
+      const pool = b.final.qs || shuffle(b.chapters.flatMap(c => c.quiz)).slice(0, b.final.random);
+      return quizView(b, b.final.title, pool, `${b.id}:final`, `#/b/${b.id}`);
+    }
+    if (p[2] === 'p' && b.challenges && b.challenges[n]) return challengeView(b, n);
+    bookView(b);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
