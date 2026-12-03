@@ -82,6 +82,7 @@
 <script src="easy-pyprac.js"></script>
 <script src="book-quant.js"></script>
 <script src="book-reason.js"></script>
+<script src="book-job.js"></script>
 <script>
 (function () {
   const BOOKS = window.BOOKS;
@@ -116,10 +117,12 @@
     app.innerHTML = `<h1>Your shelf</h1>
       <p class="mut">Pick any book, in any order. Each chapter ends with a short test; scores are saved in this browser.</p>
       <div class="grid">${BOOKS.map(b => {
-        const [d, t] = bookProgress(b);
+        let [d, t] = bookProgress(b);
+        const fin = b.final && store[`${b.id}:final`];
+        if (!(b.chapters || []).length && !b.challenges) { t = 1; d = fin ? 1 : 0; }
         return `<a class="card" href="#/b/${b.id}"><h3>${esc(b.title)}</h3>
           <div class="mut" style="font-size:14px">${esc(b.blurb)}</div>
-          <div class="mut" style="font-size:13px;margin-top:8px">${d} / ${t} ${b.kind === 'code' ? 'solved' : b.challenges ? 'tests + problems done' : 'tests taken'}</div>
+          <div class="mut" style="font-size:13px;margin-top:8px">${!(b.chapters || []).length && !b.challenges ? (fin ? 'Best score: ' + fin.best + ' / ' + fin.total : 'Not attempted yet') : d + ' / ' + t + ' ' + (b.kind === 'code' ? 'solved' : b.challenges ? 'tests + problems done' : 'tests taken')}</div>
           <div class="bar"><i style="width:${t ? d / t * 100 : 0}%"></i></div></a>`;
       }).join('')}</div>`;
   }
@@ -216,7 +219,7 @@
     navBar(b.id);
     const qs = raw.map(norm).map(q => {
       const idx = q.o.map((_, k) => k);
-      if (!q.o.some(t => /above|both|neither|only|none/i.test(t))) shuffle(idx);
+      if (b.forceShuffle || !q.o.some(t => /above|both|neither|only|none/i.test(t))) shuffle(idx);
       return { ...q, o: idx.map(k => q.o[k]), a: idx.indexOf(q.a) };
     });
     app.innerHTML = `<div class="crumb"><a href="#/">Shelf</a> / <a href="#/b/${b.id}">${esc(b.title)}</a> / Test</div>

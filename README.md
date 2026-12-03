@@ -1,5 +1,7 @@
 # Prep-Library
 
+**Live site: https://shreyaasai.github.io/Prep-Library/**
+
 A self-contained study app for campus placement prep, written in plain language with examples. No build step, no dependencies: just HTML and JavaScript.
 
 ## What's inside
@@ -13,6 +15,7 @@ A self-contained study app for campus placement prep, written in plain language 
 | **Python Practice** | DSA in Python, advanced Python, pytest, web scraping (lessons, quizzes, runnable problems) |
 | **Quantitative Aptitude** | Formula sheets and practice sets |
 | **Logical Reasoning** | Series, coding, blood relations, directions, syllogisms, and more |
+| **Final Test: Python Developer Role** | 30 MCQs matched to a fresher Python Developer job description (Python, OOP, exceptions, Pytest, Flask/Django, Git, PyCharm, debugging, reasoning) |
 
 Plus an **AI study buddy** (chat button, bottom right) and a **Python Playground** and a Run button on code examples in lessons. Best scores and solved problems are saved in your browser (localStorage).
 
@@ -46,7 +49,7 @@ The key is stored only in your browser's localStorage. It is never written to a 
 
 ```
 index.html        app shell: navigation, quizzes, Python runner
-book-*.js         book data: chapters, quiz questions, coding problems
+book-*.js         book data: chapters, quiz questions, coding problems (book-job.js = final MCQ test)
 easy-*.js         plain-language lesson text for each book
 chatbot.js        OpenRouter chat widget
 ```
